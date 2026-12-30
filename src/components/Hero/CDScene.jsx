@@ -4,7 +4,7 @@ import { Environment } from "@react-three/drei";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CDModel from "./CDModel";
-import HeroText from "./HeroText";
+import TextHero from "./HeroText";
 import { scroll } from "./scroll";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,27 +15,25 @@ export default function CDScene() {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
+      const FIRST = 0.95; // when "I'M MATT OMAR" appears
+      const SWAP = 1.35; // when it becomes "FULL STACK DEVELOPER"
+
       const tl = gsap.timeline({
+        onUpdate: () => {
+          const t = tl.time();
+          text.current.show(t < FIRST ? -1 : t < SWAP ? 0 : 1);
+        },
         scrollTrigger: {
           trigger: section.current,
           start: "top top",
-          end: "+=280%", // bigger = slower
+          end: "+=320%", // bigger = slower
           scrub: 1,
           pin: true,
         },
       });
 
-      // CD and beam first, then the text
-      tl.fromTo(
-        scroll,
-        { value: 0 },
-        { value: 1, duration: 1, ease: "none" },
-      ).fromTo(
-        text.current,
-        { autoAlpha: 0, x: 40 },
-        { autoAlpha: 1, x: 0, duration: 0.3 },
-        0.95, // when the text starts
-      );
+      tl.fromTo(scroll, { value: 0 }, { value: 1, duration: 1, ease: "none" });
+      tl.to({}, { duration: 0.6 }); // extra scroll room for the titles
     });
     return () => ctx.revert();
   }, []);
@@ -58,7 +56,7 @@ export default function CDScene() {
         <CDModel />
       </Canvas>
 
-      <HeroText ref={text} />
+      <TextHero ref={text} />
     </section>
   );
 }
